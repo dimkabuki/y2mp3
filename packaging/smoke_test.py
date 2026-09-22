@@ -28,13 +28,19 @@ def smoke_test(package: Path, version: str) -> None:
             [
                 sys.executable,
                 "-c",
-                "import y2mp3, rich; print(y2mp3.__file__); print(rich.__file__)",
+                "import y2mp3, rich, yt_dlp; "
+                "print(y2mp3.__file__); print(rich.__file__); "
+                "print(yt_dlp.__file__); print(yt_dlp.version.__version__)",
             ],
             env=env,
             cwd=root,
             text=True,
         )
-        if str(base / "app") not in check or str(base / "vendor") not in check:
+        if (
+            str(base / "app") not in check
+            or check.count(str(base / "vendor")) < 2
+            or "2026.08.19" not in check
+        ):
             raise RuntimeError("Imports escaped the extracted package payload.")
         result = subprocess.check_output(
             [sys.executable, "-m", "y2mp3", "--version"], env=env, cwd=root, text=True
@@ -53,7 +59,10 @@ def smoke_test(package: Path, version: str) -> None:
         )
         if missing_storage.returncode != 2 or "termux-setup-storage" not in missing_storage.stdout:
             raise RuntimeError("Packaged application did not report missing storage.")
-    print("Package smoke test passed: imports, --version, --help, storage guard. Android untested.")
+    print(
+        "Package smoke test passed: bundled yt-dlp import, --version, --help, storage guard. "
+        "Android untested."
+    )
 
 
 if __name__ == "__main__":

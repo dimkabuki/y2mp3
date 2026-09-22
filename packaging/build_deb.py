@@ -93,11 +93,14 @@ def main() -> None:
             str(ROOT / "packaging/vendor-requirements.txt"),
         )
         shutil.rmtree(vendor / "bin", ignore_errors=True)
+        # Wheels may carry desktop shell completions and man pages. The app imports only
+        # Python modules, so omit those unrelated assets from the phone package.
+        shutil.rmtree(vendor / "share", ignore_errors=True)
         installed = {
             d.metadata["Name"].lower().replace("_", "-")
             for d in importlib.metadata.distributions(path=[str(vendor)])
         }
-        if installed != {"rich", "markdown-it-py", "mdurl", "pygments"}:
+        if installed != {"rich", "markdown-it-py", "mdurl", "pygments", "yt-dlp"}:
             raise ValueError("Unexpected bundled dependency set.")
         launcher = install / "bin/y2mp3"
         launcher.parent.mkdir(parents=True)

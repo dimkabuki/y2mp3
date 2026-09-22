@@ -111,10 +111,10 @@ y2mp3
 ```
 
 Use `apt install`, rather than `dpkg -i`, so dependencies are resolved. The package
-requires `python-yt-dlp`, `yt-dlp-ejs`, Deno, and FFmpeg. Installation never runs pip.
-The `.deb` deliberately does not pin these dependencies to a particular Termux release;
-your configured Termux repository selects compatible versions and `pkg upgrade` keeps
-them current.
+requires Termux Python, Brotli and Crypto modules, `yt-dlp-ejs`, Deno, and FFmpeg.
+Installation never runs pip. A tested, hash-locked pure-Python `yt-dlp` is included in
+the `.deb` because Termux channels can receive critical YouTube extractor fixes at
+different times. It is private to y2mp3 and does not replace the system `yt-dlp` command.
 GitHub Releases serve the `.deb` directly, without an archive. Before a release exists,
 a maintainer can supply the validated `.deb` directly. Developer CI artifacts remain
 ZIP archives on GitHub and require a signed-in account to download. Each new build
@@ -267,7 +267,8 @@ Confirm the installed version:
 y2mp3 --version
 ```
 
-Updating Termux also updates yt-dlp, which often fixes changes made by supported sites.
+Updating y2mp3 updates its bundled yt-dlp engine. Keep Termux packages updated as well
+for EJS, Deno, FFmpeg, Python, and security fixes.
 
 To uninstall the application:
 
@@ -307,8 +308,8 @@ bash packaging/build_deb.sh
 python packaging/validate_deb.py dist/y2mp3.deb 0.1.1
 ```
 
-The build bundles only this app and locked, pure-Python UI wheels. Runtime tools
-come from Termux's package manager. Maintainer metadata is in
+The build bundles this app, a locked pure-Python yt-dlp wheel, and locked pure-Python UI
+wheels. Platform runtimes and native modules come from Termux's package manager. Maintainer metadata is in
 `packaging/maintainer.txt` (GitHub noreply address) and may be overridden with
 `Y2MP3_MAINTAINER`. Use GitHub issues for contact.
 No host binaries or host Python interpreter are included. An Ubuntu packaging
@@ -355,7 +356,7 @@ No custom APT repository or self-update service is created.
   No guarantee is made for every public URL or supported third-party site.
 - Missing storage: run `termux-setup-storage` and approve permission. Check Android
   app permissions if the Downloads directory remains inaccessible.
-- Missing dependencies: `pkg update && pkg install python-yt-dlp yt-dlp-ejs deno ffmpeg`.
+- Missing dependencies: `pkg update && pkg install python python-brotli python-pycryptodomex yt-dlp-ejs deno ffmpeg`.
 - `could not locate member control.tar...`: the obsolete v0.1.0 package used an
   incompatible archive compression. Install v0.1.1 or newer.
 - A Deno dependency unavailable on your device means that architecture is outside v0.1.

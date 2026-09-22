@@ -90,6 +90,18 @@ the next step is real-device acceptance using `docs/device-test.md`.
   selection. Package validation and a regression test now reject version-pinned dependencies.
 - Real-device launcher checks exposed `usage: __main__.py` in help output. Set argparse's public
   program name explicitly to `y2mp3` and added a regression assertion.
+- Real-device playlist expansion succeeded, but every download failed before storage or FFmpeg
+  with `HTTP Error 403: Forbidden`. The Google Play repository's yt-dlp 2026.06.09 selected the
+  `android_vr` client that YouTube had stopped serving; excluding that client exposed only images.
+- Replaced the repository-managed `python-yt-dlp` dependency with a hash-locked, pure-Python
+  yt-dlp 2026.08.19 wheel inside the `.deb`. This version contains the upstream client fix.
+  Python, Brotli, PyCryptodome, EJS, Deno, and FFmpeg remain Termux-managed. The launcher-local
+  `PYTHONPATH` makes the bundled engine take precedence without replacing the system command.
+- Verified the revised package locally: Ruff lint and formatting pass; all **78** offline tests
+  pass; Python sdist and wheel build; the Debian validator confirms xz members, Termux paths,
+  pure-Python content, and bundled yt-dlp 2026.08.19. The extracted-package smoke test imports
+  both the app and yt-dlp from the package payload. A real YouTube download on Android remains
+  the required acceptance check.
 
 ## Decisions and upstream checks
 

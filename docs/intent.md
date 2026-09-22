@@ -75,24 +75,29 @@ Use Python 3.10 or newer and keep the project compatible with the Python version
 
 ## Termux runtime dependencies
 
-The `.deb` package should declare Termux packages as dependencies instead of downloading them in `postinst`:
+The `.deb` package should declare platform and runtime packages as dependencies instead of
+downloading them in `postinst`:
 
 ```text
-python-yt-dlp
+python
+python-brotli
+python-pycryptodomex
 yt-dlp-ejs
 deno
 ffmpeg
 ```
 
-Add `python` explicitly only if required by the final package metadata; `python-yt-dlp` already depends on it in current Termux repositories.
-
 Do not run `pip install` during package installation. Installation must be deterministic and owned by the package manager.
 
-Do not pin the Debian dependencies to a yt-dlp calendar release. Official Termux channels
-may publish at different times, and each channel's package manager must select its available
-versions.
+Bundle one tested, hash-locked, pure-Python `yt-dlp` wheel in the `y2mp3` package. This avoids
+depending on the release cadence of a specific Termux channel: the Google Play repository may
+lag behind YouTube extractor fixes even when all of its packages are fully updated. The bundled
+module must take precedence only inside the `y2mp3` launcher; do not replace or modify a user's
+system `yt-dlp` command.
 
-Bundle the application and its pure-Python terminal UI dependencies in the `y2mp3` package. Do not bundle FFmpeg, Python, Deno, `yt-dlp`, platform-specific wheels, native `.so` files, or binaries built for desktop Linux.
+Bundle the application, `yt-dlp`, and pure-Python terminal UI dependencies in the `y2mp3`
+package. Do not bundle FFmpeg, Python, Deno, EJS, platform-specific wheels, native `.so` files,
+or binaries built for desktop Linux.
 
 Pin bundled pure-Python dependencies in a packaging-specific lock or requirements file. Verify during the build that the bundled dependency tree contains no native shared libraries.
 
@@ -422,7 +427,7 @@ Package metadata requirements:
 - a concise English description;
 - a valid maintainer value obtained from repository configuration or an explicit build variable, not an invented email address.
 
-The package may be assembled with `dpkg-deb` on an Ubuntu GitHub runner because it contains only architecture-independent Python/text assets. Build both Debian archive members as `control.tar.xz` and `data.tar.xz`, matching official Termux packages; reject gzip members during validation. Do not use PyInstaller or include host-built executables.
+The package may be assembled with `dpkg-deb` on an Ubuntu GitHub runner because it contains only architecture-independent Python/text assets. Build both Debian archive members as `control.tar.xz` and `data.tar.xz`, matching official Termux packages; reject gzip members during validation. Validate the exact bundled `yt-dlp` version as well as its pure-Python wheel. Do not use PyInstaller or include host-built executables.
 
 The maintainer scripts must be noninteractive. `postinst` may print a reminder to run `termux-setup-storage`, but it must not invoke it or mutate Android permissions.
 

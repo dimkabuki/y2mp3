@@ -11,11 +11,21 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / "packaging/validate_deb.py"
 
 
-def test_control_uses_termux_repository_dependency_versions():
+def test_control_uses_termux_runtime_dependencies_but_not_repository_ytdlp():
     control = (ROOT / "packaging/control.in").read_text()
 
-    assert "Depends: python-yt-dlp, yt-dlp-ejs, deno, ffmpeg\n" in control
-    assert "python-yt-dlp (" not in control
+    assert (
+        "Depends: python, python-brotli, python-pycryptodomex, yt-dlp-ejs, deno, ffmpeg\n"
+        in control
+    )
+    assert "python-yt-dlp" not in control
+
+
+def test_vendor_lock_contains_current_pure_python_ytdlp():
+    requirements = (ROOT / "packaging/vendor-requirements.txt").read_text()
+
+    assert "yt-dlp==2026.8.19" in requirements
+    assert "sha256:1d57897e94c6665a0a6f9bc54b34e584284e32c034ffab3a7df25d8f7b24eedf" in requirements
 
 
 @pytest.mark.skipif(

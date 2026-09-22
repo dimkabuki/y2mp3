@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         if missing:
             raise StorageError(
                 f"Missing required tools: {', '.join(missing)}. In Termux, run: "
-                "pkg install ffmpeg deno python-yt-dlp yt-dlp-ejs"
+                "pkg install python python-brotli python-pycryptodomex yt-dlp-ejs deno ffmpeg"
             )
         console.print(Panel("y2mp3\nDownload audio or video", expand=False))
         mode = [Mode.AUDIO, Mode.VIDEO][
