@@ -93,11 +93,14 @@ def main() -> None:
             str(ROOT / "packaging/vendor-requirements.txt"),
         )
         shutil.rmtree(vendor / "bin", ignore_errors=True)
+        # Wheels may carry desktop shell completions and man pages. The app imports only
+        # Python modules, so omit those unrelated assets from the phone package.
+        shutil.rmtree(vendor / "share", ignore_errors=True)
         installed = {
             d.metadata["Name"].lower().replace("_", "-")
             for d in importlib.metadata.distributions(path=[str(vendor)])
         }
-        if installed != {"rich", "markdown-it-py", "mdurl", "pygments"}:
+        if installed != {"rich", "markdown-it-py", "mdurl", "pygments", "yt-dlp"}:
             raise ValueError("Unexpected bundled dependency set.")
         launcher = install / "bin/y2mp3"
         launcher.parent.mkdir(parents=True)
@@ -122,8 +125,19 @@ def main() -> None:
                 0o755 if path.is_dir() or path in {launcher, control / "postinst"} else 0o644
             )
         output = args.output_dir / "y2mp3.deb"
-        run("dpkg-deb", "--root-owner-group", "-Zgzip", "--build", str(stage), str(output))
-        validate(output, version)
+        built_output = work / "y2mp3.deb"
+        # Termux's APT reader expects the Debian control and data members in xz format.
+        run(
+            "dpkg-deb",
+            "--root-owner-group",
+            "--uniform-compression",
+            "-Zxz",
+            "--build",
+            str(stage),
+            str(built_output),
+        )
+        validate(built_output, version)
+        shutil.copyfile(built_output, output)
         print(output)
 
 
